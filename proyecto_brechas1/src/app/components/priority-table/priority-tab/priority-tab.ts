@@ -5,10 +5,10 @@ import { PrioritizationService, PriorityRegion } from '../../../services/priorit
 
 @Component({
   selector: 'app-priority-tab',
-  imports: [CommonModule, FormsModule],
   standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './priority-tab.html',
-  styleUrl: './priority-tab.css'
+  styleUrls: ['./priority-tab.css']   // ✅ corregido: styleUrls en plural y como array
 })
 export class PriorityTabComponent {
   // ================================
@@ -128,4 +128,31 @@ export class PriorityTabComponent {
   getTableThemeClass(): string {
     return this.isDarkMode ? 'table-dark' : 'table-light';
   }
+
+  downloadCSV(): void {
+  if (!this.priorityRegions.length) return;
+
+  const headers = ['Prioridad', 'País', 'Valor Actual', 'Tasa de Crecimiento', 'Score de Prioridad', 'Año más reciente'];
+  const rows = this.priorityRegions.map((region, index) => [
+    index + 1,
+    `${region.countryName} (${region.countryCode})`,
+    region.currentValue,
+    region.growthRate,
+    region.priorityScore,
+    region.latestYear
+  ]);
+
+  const csvContent =
+    [headers, ...rows].map(e => e.join(',')).join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'regiones_prioritarias.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 }

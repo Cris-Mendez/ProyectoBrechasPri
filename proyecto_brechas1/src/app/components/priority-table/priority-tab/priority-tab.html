@@ -47,6 +47,11 @@
     <button (click)="loadPriorityRegions()" [disabled]="isLoading || !selectedIndicator">
       {{ isLoading ? 'Cargando...' : 'Actualizar' }}
     </button>
+
+    <button (click)="downloadCSV()" [disabled]="priorityRegions.length === 0">
+  Descargar CSV
+</button>
+
   </div>
 
   <!-- Mensajes -->

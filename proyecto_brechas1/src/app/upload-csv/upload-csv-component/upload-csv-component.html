@@ -1,38 +1,55 @@
 <div class="container">
-  <h1>Gestión de Datos</h1>
+  <h1 class="page-title">📂 Gestión de Datos</h1>
 
-  <!-- Pestañas -->
-  <div class="tabs">
-    <button class="tab-btn" [class.active]="activeTab === 'upload'" (click)="setActiveTab('upload')">
+  <!-- 🔹 Pestañas -->
+  <nav class="tabs">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'upload'"
+      (click)="setActiveTab('upload')">
       Subir CSV
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'api'" (click)="setActiveTab('api')">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'api'"
+      (click)="setActiveTab('api')">
       Conectar API
     </button>
-  </div>
+  </nav>
 
-  <!-- Botón de navegación -->
-  <div class="navigation-buttons">
+  <!-- 🔹 Botón de navegación -->
+  <div class="navigation">
     <button class="btn btn-primary" (click)="goToPriorizacion()">
       Ir a Prioridad
     </button>
   </div>
 
   <!-- 📂 Pestaña: Subir CSV -->
-  <div *ngIf="activeTab === 'upload'" class="tab-content">
-    <h2>Subir Archivo CSV</h2>
-    <input type="file" (change)="onFileSelected($event)" accept=".csv" />
-    <button class="btn btn-success" (click)="onUpload()" [disabled]="!selectedFile || progress > 0">
-      Subir CSV
-    </button>
+  <section *ngIf="activeTab === 'upload'" class="tab-content">
+    <h2 class="section-title">📤 Subir Archivo CSV</h2>
 
-    <!-- Barra de progreso -->
-    <div *ngIf="progress > 0 && progress < 100" class="progress-bar">
-      <div [style.width.%]="progress">{{ progress }}%</div>
+    <div class="upload-area">
+      <input type="file" id="csvFile" (change)="onFileSelected($event)" accept=".csv" />
+      <label for="csvFile" class="file-label">Seleccionar archivo CSV</label>
+
+      <button
+        class="btn btn-success"
+        (click)="onUpload()"
+        [disabled]="!selectedFile || progress > 0">
+        Subir CSV
+      </button>
     </div>
 
-    <!-- 📊 Gráfica -->
-    <div class="chart-container" style="margin-top: 20px; height: 400px;">
+    <!-- Barra de progreso -->
+    <div *ngIf="progress > 0 && progress < 100" class="progress">
+      <div class="progress-bar" [style.width.%]="progress">
+        {{ progress }}%
+      </div>
+    </div>
+
+    <!-- 📊 Gráficas -->
+    <div class="chart-container">
+      <h3>📈 Datos CSV</h3>
       <div *ngIf="isBrowser">
         <canvas
           baseChart
@@ -42,74 +59,76 @@
         </canvas>
       </div>
     </div>
-  </div>
 
-  <!-- 🌐 Pestaña: API -->
-  <div *ngIf="activeTab === 'api'" class="tab-content">
-    <div *ngIf="isConnected; else notConnected">
-      <!-- 📊 Datos de población de Colombia -->
-      <div style="margin-top: 30px;">
-        <h3>📊 Población de Colombia (2000–2020)</h3>
-
-        <table *ngIf="colombiaPopulation.length > 0" border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse: collapse;">
-          <thead>
-            <tr>
-              <th>Año</th>
-              <th>Código País</th>
-              <th>Población</th>
-              <th>Unidad</th>
-              <th>Sexo</th>
-              <th>Edad</th>
-              <th>Área</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let item of colombiaPopulation">
-              <td>{{ item.TIME_PERIOD }}</td>
-              <td>{{ item.REF_AREA }}</td>
-              <td>{{ item.OBS_VALUE | number }}</td>
-              <td>{{ item.UNIT_MEASURE }}</td>
-              <td>{{ item.SEX || 'N/A' }}</td>
-              <td>{{ item.AGE || 'N/A' }}</td>
-              <td>{{ item.URBANISATION || 'N/A' }}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div *ngIf="colombiaPopulation.length === 0">
-          No se encontraron datos de población por locaaaaa Colombia.
-        </div>
-
-        <!-- Botón para cargar -->
-        <br>
-        <button class="btn btn-info" (click)="fetchColombiaPopulation()">
-          Cargar datos de población
-        </button>
+    <div class="chart-container">
+      <h3>📊 Comparación CSV/DB vs API (Colombia)</h3>
+      <div *ngIf="isBrowser">
+        <canvas
+          baseChart
+          [data]="barChartData"
+          [options]="barChartOptions"
+          chartType="bar">
+        </canvas>
       </div>
     </div>
+  </section>
 
-    <!-- ❌ Bloque de error mejorado -->
+  <!-- 🌐 Pestaña: API -->
+  <section *ngIf="activeTab === 'api'" class="tab-content">
+    <div *ngIf="isConnected; else notConnected">
+      <h2 class="section-title">📊 Población de Colombia (2000–2020)</h2>
+
+      <!-- Tabla de datos -->
+      <table *ngIf="colombiaPopulation.length > 0" class="data-table">
+        <thead>
+          <tr>
+            <th>Año</th>
+            <th>Código País</th>
+            <th>Población</th>
+            <th>Unidad</th>
+            <th>Sexo</th>
+            <th>Edad</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of colombiaPopulation">
+            <td>{{ item.TIME_PERIOD }}</td>
+            <td>{{ item.REF_AREA }}</td>
+            <td>{{ item.OBS_VALUE }}</td>
+            <td>{{ item.UNIT_MEASURE }}</td>
+            <td>{{ item.SEX }}</td>
+            <td>{{ item.AGE }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p *ngIf="colombiaPopulation.length === 0" class="empty-msg">
+        ⚠️ No se encontraron datos de población para Colombia.
+      </p>
+
+      <button class="btn btn-info" (click)="fetchColombiaPopulation()">
+        Cargar datos de población
+      </button>
+    </div>
+
+    <!-- ❌ Bloque de error -->
     <ng-template #notConnected>
-      <!-- Botón siempre visible para probar -->
-      <button class="btn btn-warning" (click)="checkAPIConnection()" [disabled]="isLoading">
+      <button
+        class="btn btn-warning"
+        (click)="checkAPIConnection()"
+        [disabled]="isLoading">
         {{ isLoading ? 'Conectando...' : 'Probar Conexión API' }}
       </button>
 
-      <!-- Mensaje SOLO si ya intentó y no conectó -->
-      <p *ngIf="!isLoading && !isConnected" >
-        Por favor presione el boton, si continua viendo este mensaje,<br> la api no esta conectando
-
+      <p *ngIf="!isLoading && !isConnected" class="error-msg">
+        Por favor presione el botón.<br>
+        Si continúa viendo este mensaje, la API no está conectando.
       </p>
     </ng-template>
-  </div>
+  </section>
 
-  <div>
-    <!-- 🌍 Mapa -->
+  <!-- 🌍 Mapa -->
+  <section class="map-section">
     <app-mapa></app-mapa>
-  </div>
+  </section>
 </div>
-  <div>
-    <!-- 🌍 Mapa -->
-<app-mapa></app-mapa>
-  </div>
-

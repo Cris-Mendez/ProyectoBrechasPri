@@ -57,6 +57,31 @@ export class UploadCsvComponent implements OnInit {
     plugins: { legend: { display: true } }
   };
 
+  // ⬅️ Gráfica de barras comparativa
+  barChartData: ChartConfiguration<'bar'>['data'] = {
+    labels: [],
+    datasets: [
+      {
+        label: 'CSV/DB (Colombia)',
+        data: [],
+        backgroundColor: 'rgba(54, 162, 235, 0.7)',
+      },
+      {
+        label: 'API (Colombia)',
+        data: [],
+        backgroundColor: 'rgba(255, 99, 132, 0.7)',
+      }
+    ]
+  };
+
+  barChartOptions: ChartConfiguration<'bar'>['options'] = {
+    responsive: true,
+    plugins: {
+      legend: { display: true },
+      tooltip: { enabled: true }
+    }
+  };
+
   constructor(
     private dataService: DataService,
     private apiService: ApiService,
@@ -145,9 +170,8 @@ export class UploadCsvComponent implements OnInit {
     // 🔎 ejemplo: buscar "poverty"
     this.apiService.searchIndicators("poverty").subscribe({
       next: (data: any) => {
-        // ✅ Ajuste: la API devuelve un objeto con @odata.count y value[]
-        this.apiData = data.value || [];            // guardamos solo el array
-        this.totalResultados = data['@odata.count'] || this.apiData.length; // guardamos el total
+        this.apiData = data.value || [];
+        this.totalResultados = data['@odata.count'] || this.apiData.length;
         console.log("✅ Datos recibidos de la API:", data);
         this.isLoading = false;
       },
@@ -159,34 +183,47 @@ export class UploadCsvComponent implements OnInit {
     });
   }
 
-fetchColombiaPopulation(): void {
-  this.isLoading = true;
-  this.apiService.getColombiaPopulation().subscribe({
-    next: (data: any) => {
-      console.log("📊 Datos crudos de población Colombia:", data);
+  fetchColombiaPopulation(): void {
+    this.isLoading = true;
+    this.apiService.getColombiaPopulation().subscribe({
+      next: (data: any) => {
+        console.log("📊 Datos crudos de población Colombia:", data);
 
-      // Normalizar dependiendo del formato que llegue
-      if (data.data && Array.isArray(data.data)) {
-        this.colombiaPopulation = data.data;
-      } else if (data.value && Array.isArray(data.value)) {
-        this.colombiaPopulation = data.value;
-      } else if (Array.isArray(data)) {
-        this.colombiaPopulation = data;
-      } else {
-        this.colombiaPopulation = [];
+        let raw = [];
+        if (data.data && Array.isArray(data.data)) {
+          raw = data.data;
+        } else if (data.value && Array.isArray(data.value)) {
+          raw = data.value;
+        } else if (Array.isArray(data)) {
+          raw = data;
+        }
+
+        // 🔹 Normalizar claves para que siempre usemos TIME_PERIOD y OBS_VALUE
+        this.colombiaPopulation = raw.map((d: any) => ({
+  TIME_PERIOD: d.TIME_PERIOD ?? d.time_period ?? d.Year ?? null,
+  REF_AREA: d.REF_AREA ?? d.countryCode ?? d.Country ?? null,
+  OBS_VALUE: d.OBS_VALUE ?? d.obs_value ?? d.Value ?? null,
+  UNIT_MEASURE: d.UNIT_MEASURE ?? d.unit_measure ?? d.Unit ?? null,
+  SEX: d.SEX ?? d.sex ?? d.sexLabel ?? 'N/A',
+  AGE: d.AGE ?? d.age ?? d.ageLabel ?? 'N/A',
+  URBANISATION: d.URBANISATION ?? d.urbanisation ?? d.urbanisationLabel ?? 'N/A'
+}));
+
+
+        console.log("📊 Normalizado:", this.colombiaPopulation);
+
+        // Actualizar comparativa
+        this.updateBarChart();
+
+        this.isLoading = false;
+      },
+      error: (err: any) => {
+        console.error('❌ Error obteniendo datos de población de Colombia:', err);
+        alert('Error al obtener población de Colombia');
+        this.isLoading = false;
       }
-
-      console.log("📊 Normalizado:", this.colombiaPopulation);
-      this.isLoading = false;
-    },
-    error: (err: any) => {
-      console.error('❌ Error obteniendo datos de población de Colombia:', err);
-      alert('Error al obtener población de Colombia');
-      this.isLoading = false;
-    }
-  });
-}
-
+    });
+  }
 
   setActiveTab(tab: string): void { this.activeTab = tab; }
 
@@ -214,6 +251,9 @@ fetchColombiaPopulation(): void {
     };
 
     this.chart?.update();
+
+    // Actualizar comparativa
+    this.updateBarChart();
   }
 
   // ✅ Cargar la gráfica desde DB con múltiples series
@@ -222,11 +262,9 @@ fetchColombiaPopulation(): void {
       next: (data) => {
         if (!data || data.length === 0) return;
 
-        // 1️⃣ Todos los años únicos (eje X)
         const years = Array.from(new Set(data.map(d => d.timePeriod))).sort();
-
-        // 2️⃣ Agrupar por indicador
         const indicatorsMap = new Map<string, number[]>();
+
         data.forEach(d => {
           if (!indicatorsMap.has(d.indicatorName)) {
             indicatorsMap.set(d.indicatorName, Array(years.length).fill(0));
@@ -235,7 +273,6 @@ fetchColombiaPopulation(): void {
           indicatorsMap.get(d.indicatorName)![index] = d.obsValue;
         });
 
-        // 3️⃣ Construir datasets
         const datasets = Array.from(indicatorsMap.entries()).map(([name, values], i) => ({
           label: name,
           data: values,
@@ -250,6 +287,9 @@ fetchColombiaPopulation(): void {
         };
 
         this.chart?.update();
+
+        // Actualizar comparativa
+        this.updateBarChart();
       },
       error: (err) => console.error('Error cargando datos de DB:', err)
     });
@@ -263,4 +303,32 @@ fetchColombiaPopulation(): void {
     ];
     return colors[index % colors.length];
   }
+
+  // ⬅️ Comparar CSV vs API
+  private updateBarChart(): void {
+    const csvYears = (this.lineChartData.labels as string[]) || [];
+    const csvValues = (this.lineChartData.datasets[0]?.data as number[]) || [];
+
+    const apiYears = this.colombiaPopulation.map(d => String(d.TIME_PERIOD));
+    const allYears = Array.from(new Set([...csvYears, ...apiYears])).sort();
+
+    const csvMapped = allYears.map(year => {
+      const idx = csvYears.indexOf(year);
+      return idx >= 0 ? csvValues[idx] : 0;
+    });
+
+    const apiMapped = allYears.map(year => {
+      const found = this.colombiaPopulation.find(d => String(d.TIME_PERIOD) === year);
+      return found ? Number(found.OBS_VALUE) || 0 : 0;
+    });
+
+    this.barChartData = {
+      labels: allYears,
+      datasets: [
+        { ...this.barChartData.datasets[0], data: csvMapped },
+        { ...this.barChartData.datasets[1], data: apiMapped }
+      ]
+    };
+  }
+
 }

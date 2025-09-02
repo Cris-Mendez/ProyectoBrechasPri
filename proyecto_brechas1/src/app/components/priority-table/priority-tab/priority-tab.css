@@ -1,4 +1,3 @@
-/* Fondo geométrico claro */
 body {
   background: linear-gradient(135deg, #f2e0f6 25%, transparent 25%) -20px 0/40px 40px,
               linear-gradient(225deg, #f2e0f6 25%, transparent 25%) -20px 0/40px 40px,
@@ -26,14 +25,6 @@ body.dark-mode {
   border-radius: 18px;
   border: 3px solid transparent;
   background-clip: padding-box;
-  background: rgba(255, 255, 255, 0.6); /* Blanco translúcido */
-  backdrop-filter: blur(12px); /* Efecto vidrio */
-  -webkit-backdrop-filter: blur(12px); /* Compatibilidad Safari */
-  
-  color: #140f07;
-  padding: 25px;
-  border-radius: 18px;
-  border: 2px solid rgba(255, 255, 255, 0.3); /* Borde suave translúcido */
   box-shadow: 0 8px 20px rgba(30, 42, 78, 0.25);
   max-width: 1200px;
   margin: 30px auto;
@@ -45,65 +36,6 @@ body.dark-mode .prioritization-container {
   background-color: rgba(28, 28, 40, 0.92);
   color: #f4f4f9;
 }
-/* MODO OSCURO */
-.dark .prioritization-container {
-  background: rgba(30, 30, 30, 0.55); /* 👈 Oscuro translúcido */
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  color: #140f07; /* 👈 TEXTO SE MANTIENE NEGRO */
-  border: 2px solid rgba(255, 255, 255, 0.25);
-
-  /* Patrón geométrico más tenue */
-  background-image: 
-    linear-gradient(135deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
-    linear-gradient(225deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
-    linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
-    linear-gradient(315deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%);
-}
-
-body.dark-mode .prioritization-container {
-  background-color: rgba(28, 28, 40, 0.92);
-  color: #140f07; /* 👈 TEXTO SE MANTIENE NEGRO */
-}
-
-body.dark-mode .prioritization-container h2 {
-  color: #1e2a4e; /* 👈 Mantiene el azul oscuro en lugar de blanco */
-  text-shadow: 1px 1px 5px rgba(150, 153, 251, 0.2);
-}
-
-body.dark-mode .filter-group label {
-  color: #140f07; /* 👈 Etiquetas negras */
-}
-
-body.dark-mode .kpi-card {
-  background: linear-gradient(135deg, #ffffff, #f2f2f2); /* 👈 Fondo claro aunque sea modo oscuro */
-  color: #140f07; /* 👈 Texto negro */
-}
-
-body.dark-mode .filter-group input,
-body.dark-mode .filter-group select {
-  background-color: #fff; /* 👈 Fondo blanco */
-  color: #140f07; /* 👈 Texto negro */
-  border: 1px solid #515daa;
-}
-
-body.dark-mode .priority-table thead {
-  background-color: #1e2a4e; /* 👈 Mantiene cabecera azul */
-  color: white;
-}
-
-body.dark-mode .priority-table td {
-  color: #140f07; /* 👈 Texto negro en celdas */
-  border-bottom: 1px solid #ddd;
-}
-
-body.dark-mode .priority-table tbody tr:nth-child(even) {
-  background-color: #f9f9f9; /* 👈 Fondo claro */
-}
-
-body.dark-mode .priority-table tbody tr:hover {
-  background-color: #e9e6fc;
-}
 
 /* Bordes degradados */
 .prioritization-container::before {
@@ -113,9 +45,9 @@ body.dark-mode .priority-table tbody tr:hover {
   padding: 3px;
   border-radius: 18px;
   background: linear-gradient(135deg, #515daa, #9699fb, #f2e0f6);
-  /*-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);*/
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
-  mask-composite: exclude;
+          mask-composite: exclude;
   pointer-events: none;
 }
 
@@ -275,13 +207,11 @@ button:disabled {
 
 .priority-table thead {
   background-color: rgba(30, 42, 78, 0.75); /* semitransparente */
-  background-color: #1e2a4e;
   color: white;
 }
 
 body.dark-mode .priority-table thead {
   background-color: rgba(81, 93, 170, 0.75); /* semitransparente oscuro */
-  background-color: #515daa;
 }
 
 .priority-table th,
@@ -312,35 +242,16 @@ body.dark-mode .priority-table tbody tr:nth-child(even) {
 /* Hover */
 .priority-table tbody tr:hover {
   background-color: rgba(150, 153, 251, 0.15);
-  border-bottom: 1px solid #ddd;
-}
-
-body.dark-mode .priority-table td {
-  border-bottom: 1px solid #3a3a55;
-}
-
-.priority-table tbody tr:nth-child(even) {
-  background-color: #f9f9f9;
-}
-
-body.dark-mode .priority-table tbody tr:nth-child(even) {
-  background-color: #2b2b40;
-}
-
-.priority-table tbody tr:hover {
-  background-color: #e9e6fc;
   transition: 0.3s;
 }
 
 body.dark-mode .priority-table tbody tr:hover {
   background-color: rgba(150, 153, 251, 0.2);
-  background-color: #3a3a55;
 }
 
 /* Score bar */
 .score-bar {
   background: rgba(242, 224, 246, 0.2);
-  background: #f2e0f6;
   border-radius: 10px;
   overflow: hidden;
   position: relative;
@@ -351,7 +262,6 @@ body.dark-mode .priority-table tbody tr:hover {
 
 .score-fill {
   background: linear-gradient(90deg, rgba(81,93,170,0.9), rgba(150,153,251,0.9));
-  background: linear-gradient(90deg, #515daa, #9699fb);
   height: 100%;
   transition: width 0.6s ease-in-out;
 }
@@ -369,5 +279,3 @@ body.dark-mode .priority-table tbody tr:hover {
 body.dark-mode .score-bar span {
   color: #f4f4f9;
 }
-
-

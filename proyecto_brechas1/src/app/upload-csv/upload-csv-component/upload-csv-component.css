@@ -1,156 +1,161 @@
 /* Contenedor principal */
 .container {
-  max-width: 900px;
-  margin: 0 auto;
+  max-width: 1200px;
+  margin: auto;
   padding: 20px;
-  font-family: Arial, sans-serif;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: #333;
 }
 
-/* Estilos para las pestañas */
+/* Títulos */
+.page-title {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 25px;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  margin: 20px 0;
+}
+
+/* 🔹 Pestañas */
 .tabs {
   display: flex;
+  justify-content: center;
   margin-bottom: 20px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 2px solid #ddd;
 }
 
-.tabs button {
+.tab-btn {
   padding: 10px 20px;
-  background: none;
+  margin: 0 5px;
   border: none;
+  background: transparent;
+  font-size: 1rem;
   cursor: pointer;
   border-bottom: 3px solid transparent;
-  margin-right: 5px;
+  transition: all 0.3s;
 }
 
-.tabs button.active {
-  border-bottom-color: #1976d2;
-  color: #1976d2;
+.tab-btn.active {
   font-weight: bold;
+  color: #007bff;
+  border-bottom: 3px solid #007bff;
 }
 
-.tab-content {
-  padding: 20px 0;
+.tab-btn:hover {
+  color: #0056b3;
 }
 
-/* Estilos para la sección de subida de archivos */
-.tab-content input[type="file"] {
-  margin-bottom: 10px;
-  display: block;
-}
-
-.tab-content button {
-  padding: 10px 15px;
-  background-color: #1976d2;
-  color: white;
-  border: none;
-  border-radius: 4px;
+/* 🔹 Botones */
+.btn {
+  padding: 8px 16px;
+  margin: 5px;
+  border-radius: 5px;
+  font-weight: bold;
   cursor: pointer;
+  border: none;
+  transition: 0.3s;
 }
 
-.tab-content button:disabled {
-  background-color: #cccccc;
-  cursor: not-allowed;
+.btn-primary {
+  background: #007bff;
+  color: #fff;
+}
+
+.btn-success {
+  background: #28a745;
+  color: #fff;
+}
+
+.btn-info {
+  background: #17a2b8;
+  color: #fff;
+}
+
+.btn-warning {
+  background: #ffc107;
+  color: #333;
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+/* 📤 Área de carga */
+.upload-area {
+  margin-bottom: 20px;
+}
+
+.file-label {
+  display: inline-block;
+  margin-right: 10px;
+  cursor: pointer;
+  color: #007bff;
+  font-weight: bold;
 }
 
 /* Barra de progreso */
-.progress-bar {
-  margin-top: 15px;
+.progress {
   width: 100%;
-  background-color: #f5f5f5;
-  border-radius: 4px;
+  background: #f1f1f1;
+  border-radius: 5px;
+  margin: 15px 0;
   overflow: hidden;
 }
 
-.progress-bar div {
-  height: 20px;
-  background-color: #1976d2;
-  color: white;
+.progress-bar {
+  background: #28a745;
+  color: #fff;
   text-align: center;
-  line-height: 20px;
+  padding: 5px 0;
+  font-size: 0.9rem;
+  transition: width 0.3s ease-in-out;
 }
 
-/* Sección API */
-.connection-status {
+/* 📊 Gráficas */
+.chart-container {
+  margin: 25px 0;
+  padding: 15px;
+  background: #fafafa;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+}
+
+/* 📑 Tabla */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 15px;
+}
+
+.data-table th, .data-table td {
+  border: 1px solid #ddd;
   padding: 10px;
-  border-radius: 5px;
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
+  text-align: center;
+}
+
+.data-table th {
+  background: #007bff;
+  color: #fff;
+}
+
+/* Mensajes */
+.empty-msg {
+  color: #666;
+  font-style: italic;
+}
+
+.error-msg {
+  color: red;
   font-weight: bold;
 }
 
-.connection-status.connected {
-  background-color: #e6f7ee;
-  color: #2e7d32;
-  border: 1px solid #2e7d32;
-}
-
-.connection-status.disconnected {
-  background-color: #ffebee;
-  color: #d32f2f;
-  border: 1px solid #d32f2f;
-}
-
-.status-indicator {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  margin-right: 10px;
-}
-
-.connected .status-indicator {
-  background-color: #2e7d32;
-}
-
-.disconnected .status-indicator {
-  background-color: #d32f2f;
-}
-
-.action-buttons {
-  margin-bottom: 20px;
-}
-
-.action-buttons button {
-  padding: 10px 15px;
-  margin-right: 10px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.action-buttons button:first-child {
-  background-color: #1976d2;
-  color: white;
-}
-
-.action-buttons button:last-child {
-  background-color: #388e3c;
-  color: white;
-}
-
-.action-buttons button:disabled {
-  background-color: #cccccc;
-  cursor: not-allowed;
-}
-
-.loading {
-  text-align: center;
-  padding: 20px;
-  color: #666;
-}
-
-.chart-container {
+/* 🌍 Mapa */
+.map-section {
   margin-top: 30px;
-  padding: 20px;
-  border: 1px solid #e0e0e0;
-  border-radius: 5px;
-}
-
-.data-info {
-  margin-top: 20px;
   padding: 15px;
-  background-color: #f5f5f5;
-  border-radius: 5px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
 }
-
